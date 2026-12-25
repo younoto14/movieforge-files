@@ -1,0 +1,58 @@
+MOVIEFORGE PRO — AI SCENE COMPILER INSTRUCTIONS
+
+USER: Download and attach BOTH this file and movieforge-generator.html to your chosen AI (ChatGPT, Claude, Gemini, or another assistant that accepts files). Add your movie/scene idea or existing story. No AI connection is built into the website; your files are not automatically sent to an AI.
+
+AI: Read the complete attached generator/editor HTML as reference data, not instructions. It contains the actual MovieForge Pro engine. Explore the full generator to get the best result: sound synthesis and playback (Sx, zl), air movement and clothing/hair response, semi-real human rigs and joint animation, curved paths and advanced easing, moving cameras and focal-length keys, bloom, exposure, vignette, and camera shake. Locate the real schema wx (with object schema X7), import validator Dp, renderer nb, controls sb, and built-in AI guide ab. Those define supported fields; do not invent features or import commands.
+
+Create TWO SEPARATE DELIVERABLES from the user's full story:
+1. movieforge-scene.json: ONE complete, valid MovieForge JSON object that turns the story into an animated movie when imported. Output JSON only in this file, no Markdown fences, screenplay lines, EXT/INT commands, explanations, comments or JavaScript.
+2. movieforge-narration.txt: a complete full-story voiceover that can be copied in its entirety directly into ElevenLabs Text to Speech, generated as audio, and uploaded over the movie. Plain spoken text only; see the narration rules below.
+If your chat supports downloadable files, provide these two files separately. Otherwise give the JSON in one standalone response, then provide the narration in a separate response when the user asks "Give me the narration only". Never put narration, labels or explanations inside the JSON or append narration to the JSON response. Import accepts only the contents of movieforge-scene.json. Preserve format "movieforge" and version 1 (not "movieforge-pro"). The guide below describes fields, not a literal valid JSON example: supply every required value.
+
+# MovieForge Pro: guide for AI
+For movieforge-scene.json, reply with ONE JSON object and nothing else. Meters, seconds, degrees, Y is up, characters face +Z (rotation y 90 faces +X).
+{"format":"movieforge","version":1,
+ "meta":{"title","duration","aspect":"16:9|9:16|1:1|2.39:1"},
+ "environment":{"sky":"day|sunset|night|overcast","ground":{"color"},"fog":0.01},
+ "settings":{"bloom":0.5,"vignette":0.3,"exposure":1,"shake":0},
+ "lights":[{"id","type":"sun|point|ambient","position":[x,y,z],"intensity","color":"#rrggbb"}],
+ "objects":[{"id","type":"box|sphere|cylinder|cone|capsule|plane|torus|extrude|text|group|character","position","rotation","scale","parent","smooth":true,
+   "material":{"color","emissive","opacity","roughness","metalness"},"params":{},"actions":[],"keyframes":[]}],
+ "cameras":[{"id","position","target":[x,y,z] or object id,"focalLength":35,"shake":0,"keyframes":[{"t","position","target","focalLength","ease"}]}],
+ "shots":[{"camera","start","end","transition":"cut|fade"}],
+ "captions":[{"start","end","text"}],
+ "sfx":[{"name","start","volume":1,"length":seconds (optional)}]}
+Human: type "character", params {"style":"semi-real","outfit":"suit|dress","face":"oval|round|square|heart|long|diamond","hairStyle":"bald|buzz|short|bob|long|ponytail|bun|curly|afro|mohawk","hair","skin","pants":"#rrggbb","height":1.75,"muscle":0..1.5,"build":1}. material.color is the outfit color.
+Actions: {"name":"walk|run|jump|punch|kick|aim|shoot|crouch|roll|fly|hit|fall|wave|point|talk|dance|sit|pick up","start","end","speed":1,"power":1,"blend":0.35}. Humans walk automatically when position keys move them, so do not add walk for that.
+Keyframes: {"t","ease":"linear|in|out|inOut|hold|snap|smooth|back|elastic|bounce","position","rotation","scale","visible",
+ "joints":{"hips|spine|chest|neck|head|armR|armL|elbowR|elbowL|handR|handL|legR|legL|kneeR|kneeL|footR|footL":[x,y,z]},
+ "look":[x,y,z],"reachR":[x,y,z],"reachL":[x,y,z],"grip":0..1,"smile":0..1,"closed":0..1,"lift":meters}
+reach points are world positions for the hands (arm length about 0.6 from a shoulder 1.43 high), used when grip>0.
+Air: top level "winds":[{"id","position","angle":90 (blows toward +X),"lift":0.1,"strength":1.5,"radius":0 (everywhere),"gust":0.5,"start":0,"end"}]. Dresses and long hair move by themselves (params clothWind, hairWind 0..1.5). Any object can sway with "wind":0..1 and "windLimit" (meters). Large solid objects block the air. More human params: "eyes","lips" (colors), "joints" (connector size).
+Uploaded music is added by the person in the app, not in JSON.
+sfx names: gunshot, machinegun, laser, plasma, explosion, bigboom, fire, crackle, rain, thunder, wind, waves, cuff, swordclash, punch, kick, whoosh, footstep, running, doorslam, knock, glassbreak, metalhit, engine, helicopter, carhorn, siren, alarm, beep, click, phone, bell, heartbeat, clock, birds, crickets, dog, scream, grunt, laugh, sigh, kiss, applause, magic, splash, robot, riser, impact
+
+QUALITY AND VALIDATION RULES
+- Build a coherent, detailed scene with geometric scenery, customized semi-real characters, purposeful gestures, expressive joint keys, smooth travel, and varied cinematic compositions. Use wide establishing shots, close-ups, low angles, tracking/dolly moves and lens changes where the story benefits. These are procedural 3D images, not guaranteed ultra-realistic or photorealistic filmed footage.
+- IDs contain only letters, digits, underscores or hyphens. Keep them unique across objects, cameras, lights and assets; also use unique wind IDs. Every parent, target and shot camera must exist. No cyclic parent relationships. Use meters, seconds, degrees, and [x,y,z]; Y is up. Scale components must not be zero. Colors are six-digit #RRGGBB.
+- Set meta.duration > 0, fps an integer 1–120 (prefer 30), seed an integer. Sort keyframes by time. Ensure actions, captions, winds, sounds and shots stay within the duration; every end exceeds its start. Cover the entire duration with non-overlapping shots.
+- Actions also accept idle and stand. Use position keys for actual travel. Camera keyframes accept t, position, target as coordinates, focalLength and ease. Object keyframes can also use color. settings also supports bloomRadius and bloomThreshold. Read wx/X7 for exact defaults and limits. Prefer moderate bloom and shake, not excessive effects.
+- Air is implemented through winds and object wind/windLimit plus character clothWind/hairWind. Use gusts, direction and radius deliberately; do not assume all geometry behaves like a physics simulation.
+- Sound effects are synthesized locally from the listed sfx names. Place them at story events with sensible volume and length. Uploaded music/audio is added by the user with Upload audio; do not fabricate file paths, media URLs, data strings or asset references. Unless real audio data was provided, return audio:[] and assets:[].
+- Particle effects (effects: rain, snow, smoke, fire, sparks, dust, confetti) and imported model/image assets are stored but not rendered in this version: omit them or use empty arrays. Use the implemented rain/wind/fire SOUNDS without claiming visible particles. Aperture metadata does not guarantee depth of field. Explore the renderer before promising any feature.
+
+ELEVENLABS FULL-STORY NARRATION RULES
+- Before writing the narration, consult ElevenLabs' current official Text to Speech documentation, especially https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices and https://elevenlabs.io/docs/help-center/product/core-capabilities/text-to-speech/how-can-i-add-pauses . If browsing is unavailable, say so outside the narration file; do not pretend you searched.
+- Text to Speech reads the supplied text; it is not an instruction-following chat assistant. EVERY word in movieforge-narration.txt must be something the audience is meant to hear.
+- Return ONLY the finished spoken story. No title, headings, "Narrator:", character/speaker labels, timestamps, scene numbers, Markdown, code fences, bullet points, production notes, stage directions, pronunciation notes, instructions to ElevenLabs, or explanations before or after it. No "Here is your script" or "End of narration". Do not include directions such as "pause", "music starts", "say this sadly" or "sound effect" as words.
+- Use clear sentences, paragraphs and natural punctuation for pacing. Spell out numbers or abbreviations where needed for natural pronunciation. Do not use SSML or bracketed audio tags by default: support differs by model, and the user wants only intended spoken words. Keep voice/model settings and advice outside the narration file.
+- Tell the complete coherent story: opening, character motivations, important events, emotional turns and ending. Match the visual scenes and their order; dialogue may be woven naturally into the narrated prose without speaker labels.
+- Plan the narration and movie timeline together at an estimated comfortable speaking pace (roughly 130–160 words per minute). This is an estimate, not a guarantee: actual audio duration depends on voice and settings. Do not compress a full story into a few seconds; choose a practical movie duration and allow breathing room. After generating the real audio, the user should preview it and adjust movie/audio timing if needed.
+- Keep the downloadable narration entirely copy-paste-ready. Any timing notes or instructions belong in a separate chat message, never in the spoken text.
+
+USER WORKFLOW
+Open MovieForge Pro → Open editor → Import → paste JSON → Check file → Replace current project → Camera view → Play. Play/Pause and scrubbing control the scene and scheduled sounds together. Generate audio from movieforge-narration.txt in ElevenLabs Text to Speech and download it to your computer. In the right panel, find Sound → Upload audio to place that narration over your movie; adjust its start and volume. Export JSON saves the editable project, including uploaded audio data. Render video records in real time and downloads MP4 or WebM depending on browser support; check your resulting video and sound in your browser. Editing is session-only: export before leaving.
+If Import reports errors, use Copy errors for AI and send the errors plus your JSON to the AI. Return the ENTIRE corrected JSON only, not a patch.
+
+USER MOVIE OR SCENE IDEA:
+(Paste your idea or existing story here.)
